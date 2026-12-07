@@ -1,0 +1,13 @@
+{
+  "visible": true,
+  "is_demo": true,
+  "logo": "assets/sponsor-logo.svg",
+  "name": { "ml": "മാതൃകാ സ്ഥാപനം", "en": "Example Business" },
+  "description": { "ml": "പ്രാദേശിക സമൂഹത്തോടൊപ്പം വളരുന്ന ഒരു മാതൃകാ സ്ഥാപനം.", "en": "A sample business growing alongside the local community." },
+  "address": { "ml": "മാതൃകാ വിലാസം, കേരളം", "en": "Sample address, Kerala" },
+  "phone": "",
+  "whatsapp": "",
+  "website": "",
+  "social_links": [],
+  "developer": { "visible": false, "name": "", "website": "" }
+}
