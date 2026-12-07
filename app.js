@@ -4,6 +4,35 @@
   const languageButton = document.querySelector('.language');
   const menuButton = document.querySelector('.menu-toggle');
   const navigation = document.querySelector('#navigation');
+  // Reuse each page's own navigation links, including its page-relative URLs.
+  menuButton.removeAttribute('data-ml');
+  menuButton.removeAttribute('data-en');
+  menuButton.innerHTML = '<span></span><span></span><span></span>';
+  menuButton.type = 'button';
+  menuButton.setAttribute('aria-label', '???? ????????');
+  menuButton.setAttribute('data-bs-toggle', 'offcanvas');
+  menuButton.setAttribute('data-bs-target', '#mobile-navigation');
+  menuButton.setAttribute('aria-controls', 'mobile-navigation');
+  const panel = document.createElement('div');
+  panel.className = 'offcanvas offcanvas-end mobile-navigation';
+  panel.id = 'mobile-navigation';
+  panel.tabIndex = -1;
+  panel.setAttribute('aria-labelledby', 'mobile-navigation-title');
+  panel.innerHTML = '<div class="offcanvas-header"><h2 id="mobile-navigation-title">????</h2><button type="button" class="mobile-close" data-bs-dismiss="offcanvas" aria-label="???? ?????????">&times;</button></div><div class="offcanvas-body"></div>';
+  const mobileNav = navigation.cloneNode(true);
+  mobileNav.removeAttribute('id');
+  mobileNav.className = 'mobile-links';
+  const mobileLanguage = languageButton.cloneNode(true);
+  panel.querySelector('.offcanvas-body').append(mobileNav, mobileLanguage);
+  document.body.append(panel);
+  panel.addEventListener('click', e => {
+    if (e.target.closest('a') && window.bootstrap) bootstrap.Offcanvas.getInstance(panel)?.hide();
+  });
+  panel.addEventListener('shown.bs.offcanvas', () => menuButton.setAttribute('aria-expanded', 'true'));
+  panel.addEventListener('hidden.bs.offcanvas', () => menuButton.setAttribute('aria-expanded', 'false'));
+  window.matchMedia('(min-width: 992px)').addEventListener('change', e => {
+    if (e.matches && window.bootstrap) bootstrap.Offcanvas.getInstance(panel)?.hide();
+  });
   const safeLink = (value, protocols = ['https:', 'http:']) => {
     try { const url = new URL(value, window.location.href); return protocols.includes(url.protocol) ? url.href : ''; } catch { return ''; }
   };
@@ -48,8 +77,6 @@
     languageButton.setAttribute('aria-label', language === 'ml' ? 'Switch to English' : 'മലയാളത്തിലേക്ക് മാറ്റുക');
     renderSponsor();
   }
-  languageButton.addEventListener('click', () => { language = language === 'ml' ? 'en' : 'ml'; translate(); });
-  menuButton.addEventListener('click', () => { const open = navigation.classList.toggle('open'); menuButton.setAttribute('aria-expanded', String(open)); });
-  navigation.addEventListener('click', e => { if (e.target.closest('a')) { navigation.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false'); } });
+  [languageButton, mobileLanguage].forEach(button => button.addEventListener('click', () => { language = language === 'ml' ? 'en' : 'ml'; translate(); }));
   fetch('data/sponsor.json').then(response => { if (!response.ok) throw new Error('Sponsor data unavailable'); return response.json(); }).then(data => { sponsorData = data; renderSponsor(); }).catch(() => { document.querySelector('#sponsor').hidden = true; });
 })();
